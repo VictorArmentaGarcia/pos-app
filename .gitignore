@@ -1,0 +1,11 @@
+.env
+pos-backend/target/
+pos-frontend/node_modules/
+pos-frontend/dist/
+pos-frontend/.angular/
+.idea/
+.vscode/
+*.iml
+
+.metadata/
+.settings/
