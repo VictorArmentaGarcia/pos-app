@@ -22,6 +22,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Long>, JpaSp
     @Query("select p from Producto p where p.id = :id")
     Optional<Producto> findByIdForUpdate(@Param("id") Long id);
 
+    Optional<Producto> findByCodigoIgnoreCase(String codigo);    
+    
     @Query("select p from Producto p where p.activo = true and p.stock <= p.stockMinimo order by p.stock asc, p.nombre asc")
     List<Producto> findBajoStock();
 

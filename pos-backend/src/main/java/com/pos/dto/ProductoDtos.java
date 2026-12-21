@@ -27,6 +27,7 @@ public final class ProductoDtos {
     public record ProductoRequest(
             @Size(max = 50) String codigoBarras,
             @NotBlank(message = "El nombre es obligatorio") @Size(max = 150) String nombre,
+            @Size(max = 30) String codigo,
             @Size(max = 500) String descripcion,
             @Size(max = 80) String categoria,
             @NotNull(message = "El tipo de producto es obligatorio") TipoProducto tipo,

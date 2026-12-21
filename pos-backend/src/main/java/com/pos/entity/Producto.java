@@ -25,6 +25,9 @@ public class Producto {
     @Column(name = "codigo_barras", unique = true, length = 50)
     private String codigoBarras;
 
+    @Column(nullable = true, length = 30)
+    private String codigo;
+    
     @Column(nullable = false, length = 150)
     private String nombre;
 

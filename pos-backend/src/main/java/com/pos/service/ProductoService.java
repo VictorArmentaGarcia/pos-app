@@ -45,6 +45,7 @@ public class ProductoService {
                 ps.add(cb.or(
                         cb.like(cb.lower(root.get("nombre")), like),
                         cb.like(cb.lower(root.get("codigoBarras")), like),
+                        cb.like(cb.lower(root.get("codigo")), like),
                         cb.like(cb.lower(root.get("categoria")), like)));
             }
             if (tipo != null) {
@@ -64,13 +65,20 @@ public class ProductoService {
         return ProductoDto.from(buscar(id));
     }
 
-    /** Búsqueda por escáner (lector USB o cámara del celular). */
     @Transactional(readOnly = true)
     public ProductoDto buscarPorCodigo(String codigo) {
-        Producto p = productoRepository.findByCodigoBarras(codigo.trim())
+    	if(productoRepository.equals(productoRepository.existsByCodigoBarras(codigo))) {
+            Producto p = productoRepository.findByCodigoBarras(codigo.trim())
+                    .filter(Producto::isActivo)
+                    .orElseThrow(() -> new NotFoundException("No existe un producto con el código " + codigo));
+            return ProductoDto.from(p);    		
+    	}
+
+        Producto p = productoRepository.findByCodigoIgnoreCase(codigo.trim())
                 .filter(Producto::isActivo)
                 .orElseThrow(() -> new NotFoundException("No existe un producto con el código " + codigo));
-        return ProductoDto.from(p);
+        return ProductoDto.from(p);  
+    	
     }
 
     @Transactional
@@ -154,6 +162,7 @@ public class ProductoService {
 
     private void copiar(ProductoRequest req, String codigo, Producto p) {
         p.setCodigoBarras(codigo);
+        p.setCodigo(req.codigo());
         p.setNombre(req.nombre().trim());
         p.setDescripcion(req.descripcion());
         p.setCategoria(req.categoria() == null || req.categoria().isBlank() ? null : req.categoria().trim());
