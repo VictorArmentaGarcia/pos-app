@@ -24,6 +24,7 @@ type ModalStock = { producto: Producto; tipo: 'entrada' | 'ajuste' };
 function formularioVacio(): ProductoRequest {
   return {
     codigoBarras: '',
+    codigo: '',
     nombre: '',
     descripcion: '',
     categoria: '',
@@ -157,7 +158,7 @@ function formularioVacio(): ProductoRequest {
             </div>
           </div>
 
-          <div class="grid-2">
+          <div class="grid-4">
             <div class="campo">
               <span>Presentación</span>
               <div class="segmentado">
@@ -165,6 +166,12 @@ function formularioVacio(): ProductoRequest {
                 <button type="button" [class.activo]="form.estadoFisico === 'LIQUIDO'" (click)="cambiarEstado('LIQUIDO')">💧 Líquido</button>
               </div>
             </div>
+          </div>
+
+          <div class="grid-2">
+
+          <label class="campo"><span>Codigo</span><input class="input" name="codigo" [(ngModel)]="form.codigo" required maxlength="30" /></label>
+
             <label class="campo">
               <span>Se vende por</span>
               <select class="input" name="unidad" [(ngModel)]="form.unidadMedida" [disabled]="form.tipo !== 'SIN_CODIGO'">
@@ -172,7 +179,8 @@ function formularioVacio(): ProductoRequest {
                   <option [value]="u">{{ nombreUnidad[u] }}</option>
                 }
               </select>
-            </label>
+            </label>          
+
           </div>
 
           <div class="campo">
@@ -394,6 +402,7 @@ export class ProductosComponent implements OnInit {
   editar(p: Producto) {
     this.form = {
       codigoBarras: p.codigoBarras ?? '',
+      codigo: p.codigo ?? '',
       nombre: p.nombre,
       descripcion: p.descripcion ?? '',
       categoria: p.categoria ?? '',

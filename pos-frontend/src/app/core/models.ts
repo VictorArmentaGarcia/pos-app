@@ -41,6 +41,7 @@ export interface LoginResponse {
 export interface Producto {
   id: number;
   codigoBarras: string | null;
+  codigo: string | null;
   nombre: string;
   descripcion: string | null;
   categoria: string | null;
@@ -59,6 +60,7 @@ export interface Producto {
 
 export interface ProductoRequest {
   codigoBarras: string | null;
+  codigo: string | null;
   nombre: string;
   descripcion: string | null;
   categoria: string | null;

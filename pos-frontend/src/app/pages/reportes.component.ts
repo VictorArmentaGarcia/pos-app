@@ -148,6 +148,7 @@ type Tab = 'ventas' | 'productos' | 'almacen' | 'agotarse' | 'movimientos';
               @for (p of inv.productos; track p.id) {
                 <tr [class.fila-alerta]="p.bajoStock">
                   <td><code>{{ p.codigoBarras ?? '—' }}</code></td>
+                  <td>{{ p.codigo ?? '-' }}</td>
                   <td>{{ p.nombre }}</td>
                   <td>{{ etiquetaTipo[p.tipo] }}</td>
                   <td class="der">{{ cant(p.stock, p.unidadMedida) }}</td>
@@ -179,6 +180,7 @@ type Tab = 'ventas' | 'productos' | 'almacen' | 'agotarse' | 'movimientos';
                 <tr>
                   <td><strong>{{ p.nombre }}</strong></td>
                   <td><code>{{ p.codigoBarras ?? '—' }}</code></td>
+                  <td>{{ p.codigo ?? '—' }}</td>
                   <td class="der">{{ cant(p.stock, p.unidadMedida) }}</td>
                   <td class="der">{{ cant(p.stockMinimo, p.unidadMedida) }}</td>
                   <td class="der">{{ cant(sugerido(p), p.unidadMedida) }}</td>
