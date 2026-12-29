@@ -23,6 +23,7 @@ public class Secuencia {
 
     public static final String FOLIO_VENTA = "FOLIO_VENTA";
     public static final String CODIGO_INTERNO = "CODIGO_INTERNO";
+    public static final String FOLIO_COMPRA = "FOLIO_COMPRA";
 
     @Id
     @Column(length = 40)

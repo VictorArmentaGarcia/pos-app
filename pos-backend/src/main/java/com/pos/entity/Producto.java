@@ -63,6 +63,11 @@ public class Producto {
     @Column(name = "stock_minimo", nullable = false, precision = 14, scale = 3)
     private BigDecimal stockMinimo = BigDecimal.ZERO;
 
+    /** Proveedor al que normalmente se le compra (opcional). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "proveedor_principal_id")
+    private Proveedor proveedorPrincipal;
+    
     @Column(nullable = false)
     private boolean activo = true;
 

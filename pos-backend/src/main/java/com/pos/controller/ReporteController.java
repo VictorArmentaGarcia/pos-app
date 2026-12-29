@@ -36,6 +36,14 @@ public class ReporteController {
         LocalDate[] r = rango(desde, hasta);
         return reporteService.resumenVentas(r[0], r[1]);
     }
+    
+    @GetMapping("/compras")
+    public ResumenCompras compras(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+        LocalDate[] r = rango(desde, hasta);
+        return reporteService.resumenCompras(r[0], r[1]);
+    }
 
     @GetMapping("/productos-vendidos")
     public List<ProductoVendido> productosVendidos(

@@ -5,6 +5,7 @@ import com.pos.dto.ReporteDtos.*;
 import com.pos.entity.MetodoPago;
 import com.pos.entity.Producto;
 import com.pos.entity.UnidadMedida;
+import com.pos.repository.CompraRepository;
 import com.pos.repository.ProductoRepository;
 import com.pos.repository.VentaRepository;
 import org.springframework.stereotype.Service;
@@ -22,10 +23,32 @@ public class ReporteService {
 
     private final VentaRepository ventaRepository;
     private final ProductoRepository productoRepository;
+    private final CompraRepository compraRepository;
 
-    public ReporteService(VentaRepository ventaRepository, ProductoRepository productoRepository) {
+    public ReporteService(VentaRepository ventaRepository, ProductoRepository productoRepository, 
+    		CompraRepository compraRepository) {
         this.ventaRepository = ventaRepository;
         this.productoRepository = productoRepository;
+        this.compraRepository = compraRepository;
+    }
+    
+    public ResumenCompras resumenCompras(LocalDate desde, LocalDate hasta) {
+        LocalDateTime ini = desde.atStartOfDay();
+        LocalDateTime fin = hasta.plusDays(1).atStartOfDay();
+        List<CompraPorDia> porDia = compraRepository.comprasPorDia(ini, fin).stream()
+                .map(r -> new CompraPorDia(aFecha(r[0]), num(r[1]).longValue(), dec(r[2])))
+                .toList();
+        List<CompraPorProveedor> porProveedor = compraRepository.comprasPorProveedor(ini, fin).stream()
+                .map(r -> new CompraPorProveedor(num(r[0]).longValue(), (String) r[1], num(r[2]).longValue(),
+                        dec(r[3])))
+                .toList();
+        List<ProductoVendido> productos = compraRepository.productosComprados(ini, fin).stream()
+                .map(r -> new ProductoVendido(num(r[0]).longValue(), (String) r[1], (UnidadMedida) r[2],
+                        dec(r[3]), dec(r[4])))
+                .toList();
+        long numero = porDia.stream().mapToLong(CompraPorDia::numeroCompras).sum();
+        BigDecimal total = porDia.stream().map(CompraPorDia::total).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new ResumenCompras(desde, hasta, numero, total, porDia, porProveedor, productos);
     }
 
     public ResumenVentas resumenVentas(LocalDate desde, LocalDate hasta) {

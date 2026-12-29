@@ -57,6 +57,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
                         .requestMatchers("/api/reportes/**").hasRole("ADMIN")
                         .requestMatchers("/api/codigos/**").hasRole("ADMIN")
+                        .requestMatchers("/api/proveedores/**", "/api/compras/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) ->

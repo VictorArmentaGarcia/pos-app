@@ -5,5 +5,7 @@ public enum TipoMovimiento {
     ENTRADA,
     SALIDA_VENTA,
     AJUSTE,
-    CANCELACION_VENTA
+    CANCELACION_VENTA,
+    COMPRA,
+    CANCELACION_COMPRA
 }

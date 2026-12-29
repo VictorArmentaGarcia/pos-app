@@ -37,4 +37,15 @@ public final class ReporteDtos {
 
     public record AlertaStock(long total, List<ProductoDtos.ProductoDto> productos) {
     }
+    
+    public record CompraPorDia(LocalDate dia, long numeroCompras, BigDecimal total) {
+    }
+
+    public record CompraPorProveedor(Long proveedorId, String proveedor, long numeroCompras, BigDecimal total) {
+    }
+
+    public record ResumenCompras(LocalDate desde, LocalDate hasta, long numeroCompras, BigDecimal totalComprado,
+                                 List<CompraPorDia> porDia, List<CompraPorProveedor> porProveedor,
+                                 List<ProductoVendido> productos) {
+    }
 }

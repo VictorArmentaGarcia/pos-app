@@ -40,7 +40,7 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        for (String nombre : new String[]{Secuencia.FOLIO_VENTA, Secuencia.CODIGO_INTERNO}) {
+        for (String nombre : new String[]{Secuencia.FOLIO_VENTA, Secuencia.CODIGO_INTERNO, Secuencia.FOLIO_COMPRA}) {
             if (!secuenciaRepository.existsById(nombre)) {
                 secuenciaRepository.save(new Secuencia(nombre, 0));
             }
