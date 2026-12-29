@@ -5,7 +5,15 @@ export type UnidadMedida = 'PIEZA' | 'KILOGRAMO' | 'LITRO';
 export type FormatoCodigo = 'EAN13' | 'CODE128';
 export type MetodoPago = 'EFECTIVO' | 'TARJETA' | 'TRANSFERENCIA';
 export type EstadoVenta = 'COMPLETADA' | 'CANCELADA';
-export type TipoMovimiento = 'ALTA_INICIAL' | 'ENTRADA' | 'SALIDA_VENTA' | 'AJUSTE' | 'CANCELACION_VENTA';
+export type TipoMovimiento =
+  | 'ALTA_INICIAL'
+  | 'ENTRADA'
+  | 'SALIDA_VENTA'
+  | 'AJUSTE'
+  | 'CANCELACION_VENTA'
+  | 'COMPRA'
+  | 'CANCELACION_COMPRA';
+export type EstadoCompra = 'REGISTRADA' | 'CANCELADA';
 
 export interface Page<T> {
   content: T[];
@@ -53,6 +61,8 @@ export interface Producto {
   stock: number;
   stockMinimo: number;
   bajoStock: boolean;
+  proveedorPrincipalId: number | null;
+  proveedorPrincipalNombre: string | null;  
   activo: boolean;
   fechaCreacion: string;
   fechaActualizacion: string;
@@ -73,6 +83,7 @@ export interface ProductoRequest {
   stockMinimo: number | null;
   generarCodigo: boolean;
   formatoCodigo: FormatoCodigo;
+  proveedorPrincipalId: number | null;
 }
 
 export interface Movimiento {
@@ -179,4 +190,81 @@ export interface ReporteInventario {
   valorCosto: number;
   valorVenta: number;
   productos: Producto[];
+}
+
+
+export interface Proveedor {
+  id: number;
+  nombre: string;
+  razonSocial: string | null;
+  rfc: string | null;
+  contacto: string | null;
+  telefono: string | null;
+  email: string | null;
+  direccion: string | null;
+  diasCredito: number;
+  notas: string | null;
+  activo: boolean;
+  fechaCreacion: string;
+}
+
+export interface ProveedorRequest {
+  nombre: string;
+  razonSocial: string | null;
+  rfc: string | null;
+  contacto: string | null;
+  telefono: string | null;
+  email: string | null;
+  direccion: string | null;
+  diasCredito: number | null;
+  notas: string | null;
+}
+
+export interface DetalleCompra {
+  id: number;
+  productoId: number;
+  nombreProducto: string;
+  unidadMedida: UnidadMedida;
+  cantidad: number;
+  costoUnitario: number;
+  importe: number;
+}
+
+export interface Compra {
+  id: number;
+  folio: string;
+  proveedorId: number;
+  proveedorNombre: string;
+  fecha: string;
+  fechaFactura: string | null;
+  numeroFactura: string | null;
+  usuario: string;
+  subtotal: number;
+  impuestos: number;
+  total: number;
+  estado: EstadoCompra;
+  notas: string | null;
+  motivoCancelacion: string | null;
+  fechaCancelacion: string | null;
+  detalles: DetalleCompra[];
+}
+
+export interface CompraRequest {
+  proveedorId: number;
+  numeroFactura: string | null;
+  fechaFactura: string | null;
+  notas: string | null;
+  costosIncluyenIva: boolean;
+  actualizarCosto: boolean;
+  items: { productoId: number; cantidad: number; costoUnitario: number }[];
+}
+
+export interface ResumenCompras {
+  desde: string;
+  hasta: string;
+  numeroCompras: number;
+  totalComprado: number;
+  porDia: { dia: string; numeroCompras: number; total: number }[];
+  porProveedor: { proveedorId: number; proveedor: string; numeroCompras: number; total: number }[];
+  productos: ProductoVendido[];
 }

@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { AlertasService } from '../core/alertas.service';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
-import { EstadoFisico, Movimiento, Producto, ProductoRequest, TipoProducto, UnidadMedida } from '../core/models';
+import { EstadoFisico, Movimiento, Producto, ProductoRequest, Proveedor, TipoProducto, UnidadMedida } from '../core/models';
 import { ToastService } from '../core/toast.service';
 import {
   ABREV_UNIDAD,
@@ -37,6 +37,7 @@ function formularioVacio(): ProductoRequest {
     stockMinimo: 5,
     generarCodigo: true,
     formatoCodigo: 'EAN13',
+    proveedorPrincipalId: null,
   };
 }
 
@@ -95,7 +96,7 @@ function formularioVacio(): ProductoRequest {
                 <td><code>{{ p.codigoBarras ?? '—' }}</code></td>
                 <td>
                   <strong>{{ p.nombre }}</strong>
-                  <div class="texto-suave"><small>{{ p.categoria ?? '' }} · {{ p.estadoFisico === 'SOLIDO' ? 'Sólido' : 'Líquido' }}</small></div>
+                  <div class="texto-suave"><small>{{ p.categoria ?? '' }} · {{ p.estadoFisico === 'SOLIDO' ? 'Sólido' : 'Líquido' }} {{ p.proveedorPrincipalNombre ? ' · ' + p.proveedorPrincipalNombre : '' }} </small></div>
                 </td>
                 <td><span class="badge">{{ etiquetaTipo[p.tipo] }}</span></td>
                 <td class="der">{{ mx(p.precioVenta) }}/{{ abrev[p.unidadMedida] }}</td>
@@ -206,6 +207,15 @@ function formularioVacio(): ProductoRequest {
             <label class="campo"><span>Nombre</span><input class="input" name="nombre" [(ngModel)]="form.nombre" required maxlength="150" /></label>
             <label class="campo"><span>Categoría</span><input class="input" name="categoria" [(ngModel)]="form.categoria" maxlength="80" placeholder="Abarrotes, Lácteos…" /></label>
           </div>
+          <label class="campo">
+            <span>Proveedor principal (opcional)</span>
+            <select class="input" name="prov" [(ngModel)]="form.proveedorPrincipalId">
+              <option [ngValue]="null">— Ninguno —</option>
+              @for (pr of proveedores(); track pr.id) {
+                <option [ngValue]="pr.id">{{ pr.nombre }}</option>
+              }
+            </select>
+          </label>          
           <label class="campo"><span>Descripción</span><input class="input" name="descripcion" [(ngModel)]="form.descripcion" maxlength="500" /></label>
 
           <div class="grid-2">
@@ -344,10 +354,12 @@ export class ProductosComponent implements OnInit {
   readonly kardex = signal<{ producto: Producto; movimientos: Movimiento[] } | null>(null);
   readonly scanner = signal(false);
   readonly etiquetas = signal<Etiqueta[] | null>(null);
+  readonly proveedores = signal<Proveedor[]>([]);
 
   ngOnInit(): void {
     this.soloBajo = this.route.snapshot.queryParamMap.get('bajoStock') === 'true';
     this.buscar(0);
+    if (this.auth.esAdmin()) this.api.proveedores().subscribe((l) => this.proveedores.set(l));
   }
 
   buscar(pagina: number) {
@@ -415,6 +427,7 @@ export class ProductosComponent implements OnInit {
       stockMinimo: p.stockMinimo,
       generarCodigo: false,
       formatoCodigo: 'EAN13',
+      proveedorPrincipalId: p.proveedorPrincipalId,
     };
     this.editandoId.set(p.id);
     this.formAbierto.set(true);

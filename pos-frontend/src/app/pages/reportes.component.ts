@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../core/api.service';
-import { Movimiento, Producto, ProductoVendido, ReporteInventario, ResumenVentas } from '../core/models';
+import { Movimiento, Producto, ProductoVendido, ReporteInventario, ResumenCompras, ResumenVentas } from '../core/models';
 import { ToastService } from '../core/toast.service';
 import {
   ABREV_UNIDAD,
@@ -17,7 +17,7 @@ import {
   mensajeError,
 } from '../core/util';
 
-type Tab = 'ventas' | 'productos' | 'almacen' | 'agotarse' | 'movimientos';
+type Tab = 'ventas' | 'compras' | 'productos' | 'almacen' | 'agotarse' | 'movimientos';
 
 @Component({
   selector: 'app-reportes',
@@ -104,6 +104,48 @@ type Tab = 'ventas' | 'productos' | 'almacen' | 'agotarse' | 'movimientos';
       <button class="btn" (click)="exportarVentas(r)">⬇️ Exportar CSV</button>
     }
 
+    <!-- ================= COMPRAS ================= -->
+    @if (tab() === 'compras' && comprasRes(); as r) {
+      <div class="kpis">
+        <div class="kpi"><small>Total comprado</small><strong>{{ mx(r.totalComprado) }}</strong></div>
+        <div class="kpi"><small>Número de compras</small><strong>{{ r.numeroCompras }}</strong></div>
+        <div class="kpi"><small>Proveedores</small><strong>{{ r.porProveedor.length }}</strong></div>
+        <div class="kpi"><small>Productos distintos</small><strong>{{ r.productos.length }}</strong></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-titulo">Por proveedor</div>
+          <table class="tabla">
+            <thead><tr><th>Proveedor</th><th class="der">Compras</th><th class="der">Total</th></tr></thead>
+            <tbody>
+              @for (p of r.porProveedor; track p.proveedorId) {
+                <tr><td>{{ p.proveedor }}</td><td class="der">{{ p.numeroCompras }}</td><td class="der">{{ mx(p.total) }}</td></tr>
+              } @empty {
+                <tr><td colspan="3" class="vacio">Sin compras en el periodo.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-titulo">Productos comprados</div>
+          <div class="tabla-scroll">
+            <table class="tabla">
+              <thead><tr><th>Producto</th><th class="der">Cantidad</th><th class="der">Importe</th></tr></thead>
+              <tbody>
+                @for (p of r.productos; track p.productoId) {
+                  <tr><td>{{ p.nombre }}</td><td class="der">{{ cant(p.cantidad, p.unidadMedida) }}</td><td class="der">{{ mx(p.importe) }}</td></tr>
+                } @empty {
+                  <tr><td colspan="3" class="vacio">—</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <button class="btn" (click)="exportarCompras(r)">⬇️ Exportar CSV</button>
+    } 
+    
+
     <!-- ================= PRODUCTOS VENDIDOS ================= -->
     @if (tab() === 'productos') {
       <div class="card">
@@ -170,17 +212,20 @@ type Tab = 'ventas' | 'productos' | 'almacen' | 'agotarse' | 'movimientos';
           <div class="card-titulo">Productos por agotarse ({{ agotarse().length }})</div>
           <span class="espaciador"></span>
           <button class="btn btn-sm" (click)="exportarInventario(agotarse(), 'por_agotarse')" [disabled]="agotarse().length === 0">⬇️ CSV</button>
+          <button class="btn btn-sm btn-primario" (click)="crearCompra()" [disabled]="marcados().size === 0">🛍️ Crear compra ({{ marcados().size }})</button>
         </div>
         <p class="texto-suave">Productos cuya existencia es igual o menor a su stock mínimo. Sugerencia de compra = (mínimo × 2) − existencia.</p>
         <div class="tabla-scroll">
           <table class="tabla">
-            <thead><tr><th>Producto</th><th>Código</th><th class="der">Existencia</th><th class="der">Mínimo</th><th class="der">Sugerido comprar</th><th>Estado</th></tr></thead>
+            <thead><tr><th></th><th>Producto</th><th>Código</th><th>Proveedor</th><th class="der">Existencia</th><th class="der">Mínimo</th><th class="der">Sugerido comprar</th><th>Estado</th></tr></thead>          
             <tbody>
               @for (p of agotarse(); track p.id) {
                 <tr>
+                  <td><input type="checkbox" [checked]="marcados().has(p.id)" (change)="marcar(p.id)" /></td>
                   <td><strong>{{ p.nombre }}</strong></td>
                   <td><code>{{ p.codigoBarras ?? '—' }}</code></td>
                   <td>{{ p.codigo ?? '—' }}</td>
+                  <td>{{ p.proveedorPrincipalNombre ?? '—' }}</td>
                   <td class="der">{{ cant(p.stock, p.unidadMedida) }}</td>
                   <td class="der">{{ cant(p.stockMinimo, p.unidadMedida) }}</td>
                   <td class="der">{{ cant(sugerido(p), p.unidadMedida) }}</td>
@@ -190,7 +235,7 @@ type Tab = 'ventas' | 'productos' | 'almacen' | 'agotarse' | 'movimientos';
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="vacio">Ningún producto por agotarse ✅</td></tr>
+                <tr><td colspan="8" class="vacio">Ningún producto por agotarse ✅</td></tr>
               }
             </tbody>
           </table>
@@ -246,6 +291,7 @@ export class ReportesComponent implements OnInit {
 
   readonly tabs: { id: Tab; texto: string }[] = [
     { id: 'ventas', texto: '💰 Ventas' },
+    { id: 'compras', texto: '🛍️ Compras' },    
     { id: 'productos', texto: '🏆 Productos vendidos' },
     { id: 'almacen', texto: '📦 Almacén' },
     { id: 'agotarse', texto: '⚠️ Por agotarse' },
@@ -261,8 +307,10 @@ export class ReportesComponent implements OnInit {
   readonly inventario = signal<ReporteInventario | null>(null);
   readonly agotarse = signal<Producto[]>([]);
   readonly movimientos = signal<Movimiento[]>([]);
+  readonly comprasRes = signal<ResumenCompras | null>(null);
+  readonly marcados = signal<Set<number>>(new Set());
 
-  readonly usaFechas = computed(() => ['ventas', 'productos', 'movimientos'].includes(this.tab()));
+  readonly usaFechas = computed(() => ['ventas', 'compras', 'productos', 'movimientos'].includes(this.tab()));
   readonly maxDia = computed(() => Math.max(1, ...(this.ventas()?.porDia.map((d) => d.total) ?? [1])));
 
   ngOnInit(): void {
@@ -296,6 +344,9 @@ export class ReportesComponent implements OnInit {
       case 'ventas':
         this.api.reporteVentas(this.desde, this.hasta).subscribe({ next: (r) => this.ventas.set(r), error: err });
         break;
+      case 'compras':
+        this.api.reporteCompras(this.desde, this.hasta).subscribe({ next: (r) => this.comprasRes.set(r), error: err });
+        break;        
       case 'productos':
         this.api.reporteProductosVendidos(this.desde, this.hasta).subscribe({ next: (r) => this.vendidos.set(r), error: err });
         break;
@@ -303,12 +354,42 @@ export class ReportesComponent implements OnInit {
         this.api.reporteInventario().subscribe({ next: (r) => this.inventario.set(r), error: err });
         break;
       case 'agotarse':
-        this.api.alertasStock().subscribe({ next: (r) => this.agotarse.set(r.productos), error: err });
+        this.api.alertasStock().subscribe({
+          next: (r) => {
+            this.agotarse.set(r.productos);
+            this.marcados.set(new Set(r.productos.map((p) => p.id)));
+          },
+          error: err,
+        });
         break;
       case 'movimientos':
         this.api.reporteMovimientos(this.desde, this.hasta).subscribe({ next: (r) => this.movimientos.set(r.content), error: err });
         break;
     }
+  }
+
+  marcar(id: number) {
+    this.marcados.update((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  }
+
+  /** Abre Compras con los productos marcados precargados (cantidad sugerida). */
+  crearCompra() {
+    const ids = [...this.marcados()];
+    if (ids.length === 0) return;
+    this.router.navigate(['/compras'], { queryParams: { reponer: ids.join(',') } });
+  }
+
+  exportarCompras(r: ResumenCompras) {
+    descargarCsv(
+      `reporte_compras_${this.desde}_${this.hasta}`,
+      ['Proveedor', 'Número de compras', 'Total'],
+      r.porProveedor.map((p) => [p.proveedor, p.numeroCompras, p.total]),
+    );
   }
 
   mxCorto(n: number): string {
@@ -341,11 +422,12 @@ export class ReportesComponent implements OnInit {
   exportarInventario(lista: Producto[], nombre: string) {
     descargarCsv(
       `${nombre}_${hoyISO()}`,
-      ['Código', 'Producto', 'Tipo', 'Unidad', 'Existencia', 'Mínimo', 'Precio compra', 'Precio venta', 'Sugerido comprar'],
+      ['Código', 'Producto', 'Tipo', 'Proveedor', 'Unidad', 'Existencia', 'Mínimo', 'Precio compra', 'Precio venta', 'Sugerido comprar'],
       lista.map((p) => [
         p.codigoBarras,
         p.nombre,
         ETIQUETA_TIPO[p.tipo],
+        p.proveedorPrincipalNombre,
         ABREV_UNIDAD[p.unidadMedida],
         p.stock,
         p.stockMinimo,
@@ -355,6 +437,7 @@ export class ReportesComponent implements OnInit {
       ]),
     );
   }
+
 
   exportarMovimientos() {
     descargarCsv(

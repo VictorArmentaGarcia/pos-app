@@ -42,7 +42,9 @@ export const ETIQUETA_MOVIMIENTO: Record<TipoMovimiento, string> = {
   ENTRADA: 'Entrada',
   SALIDA_VENTA: 'Venta',
   AJUSTE: 'Ajuste',
-  CANCELACION_VENTA: 'Cancelación',
+  CANCELACION_VENTA: 'Cancelación venta',
+  COMPRA: 'Compra',
+  CANCELACION_COMPRA: 'Cancelación compra',
 };
 
 /** Muestra cantidades sin ceros sobrantes: 2 pza, 0.25 kg, 1.5 L. */

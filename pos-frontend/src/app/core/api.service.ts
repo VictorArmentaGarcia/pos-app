@@ -19,6 +19,12 @@ import {
   Venta,
   VentaRequest,
   EstadoVenta,
+  Compra,
+  CompraRequest,
+  EstadoCompra,
+  Proveedor,
+  ProveedorRequest,
+  ResumenCompras,
 } from './models';
 
 /** Convierte un objeto en HttpParams ignorando valores vacíos. */
@@ -143,6 +149,45 @@ export class ApiService {
   }
   activarUsuario(id: number, activo: boolean) {
     return this.http.patch<Usuario>(`${this.api}/usuarios/${id}/${activo ? 'activar' : 'desactivar'}`, {});
+  }
+
+  // ---------- Proveedores ----------
+  proveedores(q = '', incluirInactivos = false) {
+    return this.http.get<Proveedor[]>(`${this.api}/proveedores`, { params: params({ q, incluirInactivos }) });
+  }
+  crearProveedor(p: ProveedorRequest) {
+    return this.http.post<Proveedor>(`${this.api}/proveedores`, p);
+  }
+  actualizarProveedor(id: number, p: ProveedorRequest) {
+    return this.http.put<Proveedor>(`${this.api}/proveedores/${id}`, p);
+  }
+  activarProveedor(id: number, activo: boolean) {
+    return this.http.patch<Proveedor>(`${this.api}/proveedores/${id}/${activo ? 'activar' : 'desactivar'}`, {});
+  }
+
+  // ---------- Compras ----------
+  crearCompra(c: CompraRequest) {
+    return this.http.post<Compra>(`${this.api}/compras`, c);
+  }
+  compras(f: {
+    desde?: string;
+    hasta?: string;
+    proveedorId?: number | null;
+    estado?: EstadoCompra | '';
+    q?: string;
+    page?: number;
+    size?: number;
+  }) {
+    return this.http.get<Page<Compra>>(`${this.api}/compras`, { params: params(f) });
+  }
+  compra(id: number) {
+    return this.http.get<Compra>(`${this.api}/compras/${id}`);
+  }
+  cancelarCompra(id: number, motivo: string) {
+    return this.http.post<Compra>(`${this.api}/compras/${id}/cancelar`, { motivo });
+  }
+  reporteCompras(desde: string, hasta: string) {
+    return this.http.get<ResumenCompras>(`${this.api}/reportes/compras`, { params: params({ desde, hasta }) });
   }
 
   // ---------- Configuración ----------

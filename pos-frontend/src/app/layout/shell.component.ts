@@ -121,6 +121,8 @@ export class ShellComponent implements OnInit, OnDestroy {
     { ruta: '/venta', icono: '🧾', texto: 'Venta', soloAdmin: false },
     { ruta: '/ventas', icono: '📋', texto: 'Historial de ventas', soloAdmin: false },
     { ruta: '/productos', icono: '📦', texto: 'Productos / Almacén', soloAdmin: false },
+    { ruta: '/compras', icono: '🛍️', texto: 'Compras', soloAdmin: true },
+    { ruta: '/proveedores', icono: '🚚', texto: 'Proveedores', soloAdmin: true },    
     { ruta: '/codigos', icono: '🏷️', texto: 'Códigos de barras', soloAdmin: true },
     { ruta: '/reportes', icono: '📊', texto: 'Reportes', soloAdmin: true },
     { ruta: '/usuarios', icono: '👥', texto: 'Vendedores', soloAdmin: true },

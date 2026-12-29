@@ -35,6 +35,18 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/codigos.component').then((m) => m.CodigosComponent),
       },
       {
+        path: 'proveedores',
+        title: 'Proveedores',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/proveedores.component').then((m) => m.ProveedoresComponent),
+      },
+      {
+        path: 'compras',
+        title: 'Compras',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/compras.component').then((m) => m.ComprasComponent),
+      },      
+      {
         path: 'reportes',
         title: 'Reportes',
         canActivate: [adminGuard],
