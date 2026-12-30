@@ -68,6 +68,9 @@ public class Producto {
     @JoinColumn(name = "proveedor_principal_id")
     private Proveedor proveedorPrincipal;
     
+    @Column(name = "proveedor_principal_id", insertable = false, updatable = false)
+    private Long proveedorPrincipalId;    
+    
     @Column(nullable = false)
     private boolean activo = true;
 

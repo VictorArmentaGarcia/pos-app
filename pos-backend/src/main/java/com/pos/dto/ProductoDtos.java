@@ -11,15 +11,16 @@ public final class ProductoDtos {
     private ProductoDtos() {
     }
 
-    public record ProductoDto(Long id, String codigoBarras, String nombre, String descripcion, String categoria,
-                              TipoProducto tipo, EstadoFisico estadoFisico, UnidadMedida unidadMedida,
-                              BigDecimal precioCompra, BigDecimal precioVenta, BigDecimal stock,
-                              BigDecimal stockMinimo, boolean bajoStock, boolean activo,
-                              LocalDateTime fechaCreacion, LocalDateTime fechaActualizacion) {
+    public record ProductoDto(Long id, String codigo, String codigoBarras, String nombre, String descripcion, 
+    		String categoria, TipoProducto tipo, EstadoFisico estadoFisico, UnidadMedida unidadMedida,
+    		Long proveedorPrincipalId, BigDecimal precioCompra, BigDecimal precioVenta,
+    		BigDecimal stock, BigDecimal stockMinimo, boolean bajoStock, boolean activo,
+    		LocalDateTime fechaCreacion, LocalDateTime fechaActualizacion) {
         public static ProductoDto from(Producto p) {
-            return new ProductoDto(p.getId(), p.getCodigoBarras(), p.getNombre(), p.getDescripcion(),
-                    p.getCategoria(), p.getTipo(), p.getEstadoFisico(), p.getUnidadMedida(), p.getPrecioCompra(),
-                    p.getPrecioVenta(), p.getStock(), p.getStockMinimo(), p.isBajoStock(), p.isActivo(),
+            return new ProductoDto(p.getId(), p.getCodigo(), p.getCodigoBarras(), p.getNombre(), p.getDescripcion(),
+                    p.getCategoria(), p.getTipo(), p.getEstadoFisico(), p.getUnidadMedida(),
+                    p.getProveedorPrincipalId(), p.getPrecioCompra(), p.getPrecioVenta(),
+                    p.getStock(), p.getStockMinimo(), p.isBajoStock(), p.isActivo(),
                     p.getFechaCreacion(), p.getFechaActualizacion());
         }
     }
@@ -40,7 +41,8 @@ public final class ProductoDtos {
             @PositiveOrZero BigDecimal stockMinimo,
             /* Para productos SIN_CODIGO / A_GRANEL: generar código interno automáticamente. */
             boolean generarCodigo,
-            FormatoCodigo formatoCodigo) {
+            FormatoCodigo formatoCodigo,
+            @NotNull(message = "El id proveedor es obligatorio") Long proveedorPrincipalId) {
     }
 
     public record EntradaStockRequest(

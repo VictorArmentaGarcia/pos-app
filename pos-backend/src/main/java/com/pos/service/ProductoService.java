@@ -1,22 +1,35 @@
 package com.pos.service;
 
-import com.pos.dto.PageDto;
-import com.pos.dto.ProductoDtos.*;
-import com.pos.dto.ReporteDtos.AlertaStock;
-import com.pos.entity.*;
-import com.pos.exception.BusinessException;
-import com.pos.exception.NotFoundException;
-import com.pos.repository.ProductoRepository;
-import jakarta.persistence.criteria.Predicate;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import com.pos.dto.PageDto;
+import com.pos.dto.ProductoDtos.AjusteStockRequest;
+import com.pos.dto.ProductoDtos.EntradaStockRequest;
+import com.pos.dto.ProductoDtos.ProductoDto;
+import com.pos.dto.ProductoDtos.ProductoRequest;
+import com.pos.dto.ReporteDtos.AlertaStock;
+import com.pos.entity.EstadoFisico;
+import com.pos.entity.Producto;
+import com.pos.entity.Proveedor;
+import com.pos.entity.TipoMovimiento;
+import com.pos.entity.TipoProducto;
+import com.pos.entity.UnidadMedida;
+import com.pos.entity.Usuario;
+import com.pos.exception.BusinessException;
+import com.pos.exception.NotFoundException;
+import com.pos.repository.ProductoRepository;
+import com.pos.repository.ProveedorRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.criteria.Predicate;
 
 @Service
 public class ProductoService {
@@ -24,12 +37,14 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
     private final InventarioService inventarioService;
     private final CodigoBarrasService codigoBarrasService;
-
+    private final ProveedorRepository proveedorRepository;
+    
     public ProductoService(ProductoRepository productoRepository, InventarioService inventarioService,
-                           CodigoBarrasService codigoBarrasService) {
+                           CodigoBarrasService codigoBarrasService, ProveedorRepository proveedorRepository) {
         this.productoRepository = productoRepository;
         this.inventarioService = inventarioService;
         this.codigoBarrasService = codigoBarrasService;
+        this.proveedorRepository = proveedorRepository;
     }
 
     @Transactional(readOnly = true)
@@ -172,6 +187,14 @@ public class ProductoService {
         p.setPrecioCompra(req.precioCompra() == null ? BigDecimal.ZERO : req.precioCompra());
         p.setPrecioVenta(req.precioVenta());
         p.setStockMinimo(req.stockMinimo() == null ? BigDecimal.ZERO : req.stockMinimo());
+        p.setProveedorPrincipalId(req.proveedorPrincipalId());
+        p.setProveedorPrincipal(null);
+        
+        if (p.getProveedorPrincipalId() != null) {
+            Proveedor proveedor = proveedorRepository.findById(p.getProveedorPrincipalId())
+                    .orElseThrow(() -> new EntityNotFoundException("Proveedor no encontrado"));
+            p.setProveedorPrincipal(proveedor);
+        }
     }
 
     /** Reglas de negocio según el tipo de producto. */
