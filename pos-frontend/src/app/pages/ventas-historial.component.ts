@@ -158,7 +158,7 @@ export class VentasHistorialComponent implements OnInit {
         vendedorId: this.vendedorId,
         estado: this.estado,
         page: pagina,
-        size: 25,
+        size: 10,
       })
       .subscribe({
         next: (r) => {

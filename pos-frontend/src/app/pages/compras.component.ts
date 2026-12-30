@@ -465,7 +465,7 @@ export class ComprasComponent implements OnInit {
 
   buscar(pagina: number) {
     this.api
-      .compras({ desde: this.hDesde, hasta: this.hHasta, proveedorId: this.hProveedor, estado: this.hEstado, q: this.hQ, page: pagina, size: 25 })
+      .compras({ desde: this.hDesde, hasta: this.hHasta, proveedorId: this.hProveedor, estado: this.hEstado, q: this.hQ, page: pagina, size: 10 })
       .subscribe({
         next: (r) => {
           this.compras.set(r.content);

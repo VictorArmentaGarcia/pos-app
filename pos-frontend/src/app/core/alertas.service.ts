@@ -22,7 +22,7 @@ export class AlertasService {
   private timer: ReturnType<typeof setInterval> | null = null;
   private primeraCarga = true;
 
-  iniciar(intervaloMs = 60_000): void {
+  iniciar(intervaloMs = 30 * 60_000): void {
     this.detener();
     this.primeraCarga = true;
     this.conocidos.clear();

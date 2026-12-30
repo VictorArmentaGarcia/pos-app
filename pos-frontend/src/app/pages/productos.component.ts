@@ -364,7 +364,7 @@ export class ProductosComponent implements OnInit {
 
   buscar(pagina: number) {
     this.api
-      .productos({ q: this.q, tipo: this.filtroTipo, bajoStock: this.soloBajo, incluirInactivos: this.inactivos, page: pagina, size: 25 })
+      .productos({ q: this.q, tipo: this.filtroTipo, bajoStock: this.soloBajo, incluirInactivos: this.inactivos, page: pagina, size: 10 })
       .subscribe({
         next: (r) => {
           this.productos.set(r.content);
