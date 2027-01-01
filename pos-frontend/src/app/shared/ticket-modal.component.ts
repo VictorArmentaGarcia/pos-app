@@ -40,7 +40,8 @@ const ANCHO_KEY = 'pos.anchoTicket';
             @if (negocio(); as n) {
               <div class="t-centro t-negrita t-grande">{{ n.nombre }}</div>
               <div class="t-centro">{{ n.direccion }}</div>
-              <div class="t-centro">Tel: {{ n.telefono }} · RFC: {{ n.rfc }}</div>
+              <!-- <div class="t-centro">Tel: {{ n.telefono }} · RFC: {{ n.rfc }}</div> -->
+              <div class="t-centro">Tel: {{ n.telefono }}</div>
             }
             <div class="t-linea"></div>
             <div class="t-fila"><span>Folio:</span><span class="t-negrita">{{ venta().folio }}</span></div>

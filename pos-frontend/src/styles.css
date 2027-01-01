@@ -259,17 +259,30 @@ textarea.input { resize: vertical; }
 /* ---------- Ticket ---------- */
 .ticket-contenedor { display: flex; justify-content: center; background: #eef1f4; padding: 14px; border-radius: 10px; max-height: 62vh; overflow-y: auto; }
 .ticket {
-  background: #fff; color: #000; font-family: 'Courier New', ui-monospace, monospace; font-size: 12px; line-height: 1.35;
-  padding: 10px 8px; width: 80mm; max-width: 100%; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  background: #fff;
+  color: #000000;
+  font-family: Arial, 'Helvetica Neue', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 10px 8px;
+  width: 80mm;
+  max-width: 100%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  -webkit-font-smoothing: none;
+  text-shadow: none;
 }
-.ticket.ticket-58 { width: 58mm; font-size: 10.5px; }
+.ticket.ticket-58 { width: 58mm; font-size: 11px; }
 .ticket.ticket-80 { width: 80mm; }
 .t-centro { text-align: center; }
-.t-negrita { font-weight: 700; }
-.t-grande { font-size: 1.2em; }
+.t-negrita { font-weight: 800; }
+.t-grande { font-size: 1.25em; }
 .t-fila { display: flex; justify-content: space-between; gap: 6px; }
-.t-item { margin-bottom: 3px; }
-.t-linea { border-top: 1px dashed #000; margin: 6px 0; }
+.t-item { margin-bottom: 4px; }
+.t-linea {
+  border-top: 1.5px dashed #000000;
+  margin: 6px 0;
+}
 .t-cancelada { margin-top: 6px; font-size: 1.1em; }
 
 /* Zona de impresión: oculta en pantalla */
@@ -311,7 +324,22 @@ textarea.input { resize: vertical; }
   body.imprimiendo > *:not(#zona-impresion) { display: none !important; }
   body.imprimiendo { background: #fff; }
   body.imprimiendo #zona-impresion { display: block; }
-  #zona-impresion .ticket { box-shadow: none; margin: 0 auto; padding: 0; }
+  #zona-impresion .ticket {
+    box-shadow: none !important;
+    margin: 0 auto;
+    padding: 4px !important;
+    font-weight: 700 !important;
+  }
+  .ticket,
+  .ticket * {
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    -webkit-font-smoothing: none !important;
+  }
+  .ticket .t-negrita {
+    font-weight: 900 !important;
+  }
   #zona-impresion .etiquetas-hoja { max-height: none; overflow: visible; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
   #zona-impresion .etiqueta { border: 1px dashed #999; }
   .no-print { display: none !important; }
